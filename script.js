@@ -52,6 +52,8 @@ document.addEventListener('DOMContentLoaded', function() {
 ],
 },
 
+
+
 {
     "topic": "daily activities",
     "category": "regular",
@@ -455,7 +457,7 @@ document.addEventListener('DOMContentLoaded', function() {
     "questions": [
         "Do you remember the first time we met? (context: personal)",
         "Who remembers the details of the agreement? (context: business)",
-
+            "What do you remember about the first time you met your boyfriend? (context: personal)",
         "Have you remembered to lock the door? (context: daily routine)",
         "Why can't I remember where I put my keys? (context: forgetfulness)",
         "Will they remember to send the invitations? (context: event planning)"
@@ -5217,6 +5219,8 @@ document.addEventListener('DOMContentLoaded', function() {
 ],
 "questions": [
 "How do I get to the train station? (context: asking for directions)",
+"How did you get here? (context: inquiry about transportation)",
+"How did you get to his mother's place? (context: inquiry about transportation)",
 "Did you get my message? (context: confirmation of communication)",
 "When will you get the results? (context: inquiry about outcomes)",
 "If you get a message from an alien, what would you do? (context: hypothetical)",
@@ -6670,6 +6674,7 @@ document.addEventListener('DOMContentLoaded', function() {
     "questions": [
         "How do you plan to move these boxes? (context: relocation)",
         "Who moves the pieces in this game? (context: board game)",
+        "Where are you planning to move to? (context: relocation)",
         "When will they move to the new office? (context: relocation)",
         "Have they moved to a new house yet? (context: change of residence)",
         "Why did she move to a different city? (context: decision)",
@@ -7570,7 +7575,8 @@ document.addEventListener('DOMContentLoaded', function() {
     "What are your plans for the weekend?(context: social)",
     "When will you plan the meeting?(context: business)"
   ]
-}
+},
+
 
 
   {
@@ -9882,7 +9888,7 @@ document.addEventListener('DOMContentLoaded', function() {
         "Can you see the difference? (context: inquiry about discernment)",
         "When was the last you saw her? (context: inquiry about time)",
         "What do you see in this picture? (context: inquiry about perception)",
-        
+        "What did you see on your walk? (context: inquiry about observation)",
         "How often do you see your family? (context: inquiry about frequency)",
         "I can't see the board from here. (context: expressing difficulty)",
         "Who will see to the arrangements? (context: inquiry about responsibility)"
