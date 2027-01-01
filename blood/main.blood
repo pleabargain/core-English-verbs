@@ -1,0 +1,124 @@
+// Blood engine for the Irregular Verbs Explorer training app.
+// Compiles to WebAssembly; the browser calls the exported functions.
+namespace trainer
+
+/// Levenshtein distance between two byte slices.
+pub fn edit_distance(a: [u8], b: [u8]) -> u64 {
+    let n = a.len()
+    let m = b.len()
+    if n == 0 {
+        return m
+    }
+    if m == 0 {
+        return n
+    }
+    let prev: Vec<u64> = Vec.with_capacity<u64>(m + 1)
+    for j in 0..=m {
+        prev.push(j)
+    }
+    for i in 1..=n {
+        let cur: Vec<u64> = Vec.with_capacity<u64>(m + 1)
+        cur.push(i)
+        for j in 1..=m {
+            let cost: u64 = if a[i - 1] == b[j - 1] { 0 } else { 1 }
+            let del = prev[j] + 1
+            let ins = cur[j - 1] + 1
+            let sub = prev[j - 1] + cost
+            cur.push(std.num.min(std.num.min(del, ins), sub))
+        }
+        prev = cur
+    }
+    prev[m]
+}
+
+/// Similarity of two byte slices as a percentage (0..100).
+pub fn similarity_percent(a: [u8], b: [u8]) -> u64 {
+    let longest = std.num.max(a.len(), b.len())
+    if longest == 0 {
+        return 100
+    }
+    let d = edit_distance(a, b)
+    if d >= longest {
+        0
+    } else {
+        ((longest - d) * 100) / longest
+    }
+}
+
+/// Leitner box update: a correct answer moves up one box (max 6), a wrong answer resets to 0.
+pub fn next_box(box: u64, correct: u64) -> u64 {
+    if correct != 0 {
+        if box >= 6 { 6 } else { box + 1 }
+    } else {
+        0
+    }
+}
+
+/// Days until the next review for a Leitner box (0 = review again now).
+pub fn review_interval(box: u64) -> u64 {
+    match box {
+        0 => 0
+        1 => 1
+        2 => 2
+        3 => 4
+        4 => 7
+        5 => 15
+        _ => 30
+    }
+}
+
+/// SplitMix64 step: returns the next state from `seed`.
+pub fn next_random(seed: u64) -> u64 {
+    seed.wrapping_add(0x9E3779B97F4A7C15)
+}
+
+/// Mixes a state into an index in `0..len` (len > 0). Used for random verb and question picks.
+pub fn random_index(seed: u64, len: u64) -> u64 {
+    if len == 0 {
+        return 0
+    }
+    let z = next_random(seed)
+    let x = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9)
+    let y = (x ^ (x >> 27)).wrapping_mul(0x94D049BB133111EB)
+    let out = y ^ (y >> 31)
+    out % len
+}
+
+@export("edit_distance")
+pub fn export_edit_distance(a: [u8], b: [u8]) -> u64 {
+    edit_distance(a, b)
+}
+
+@export("similarity")
+pub fn export_similarity(a: [u8], b: [u8]) -> u64 {
+    similarity_percent(a, b)
+}
+
+@export("next_box")
+pub fn export_next_box(box: u64, correct: u64) -> u64 {
+    next_box(box, correct)
+}
+
+@export("review_interval")
+pub fn export_review_interval(box: u64) -> u64 {
+    review_interval(box)
+}
+
+@export("next_random")
+pub fn export_next_random(seed: u64) -> u64 {
+    next_random(seed)
+}
+
+@export("random_index")
+pub fn export_random_index(seed: u64, len: u64) -> u64 {
+    random_index(seed, len)
+}
+
+@export("engine_version")
+pub fn export_version() -> u64 {
+    1
+}
+
+pub fn main() -> u8 {
+    0
+}

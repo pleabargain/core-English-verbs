@@ -1,0 +1,6 @@
+Package {
+    name: "trainer"
+    version: "0.1.0"
+    entry: "trainer.main"
+    ffi: Ffi { symbols: ["edit_distance", "similarity", "next_box", "review_interval", "next_random", "random_index", "engine_version"] }
+}
