@@ -2,23 +2,171 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verb Explorer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Verb Trainer — Irregular Verbs Explorer</title>
+    <meta name="description" content="Study and practise English verb forms across 12 tenses. Works offline. Runs a WebAssembly engine written in Blood.">
+    <meta name="theme-color" content="#3730a3">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Verb Trainer">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="stylesheet" href="style.css">
+    <script>
+        (function () {
+            try {
+                var s = parseFloat(localStorage.getItem('ive.fontScale'));
+                if (s >= 0.9 && s <= 2) document.documentElement.style.setProperty('--font-scale', String(s));
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
-    <div id="app">
-        <select id="verbSelect">
-            <!-- Options will be dynamically loaded here -->
-        </select>
-        <button id="randomVerb">Get Random Verb</button>
-        <table id="tenseTable">
-            <!-- Tenses will be displayed here -->
-        </table>
-        <div id="extraInfo">
-            <!-- Synonyms, Antonyms, Questions will be displayed here -->
+    <header class="topbar">
+        <div class="brand">
+            <img src="icons/icon-192.png" alt="" class="brand-logo" width="44" height="44">
+            <div>
+                <h1>Verb Trainer</h1>
+                <p class="subtitle">Irregular Verbs Explorer</p>
+            </div>
         </div>
-    </div>
-    <script src="script.js"></script>
+        <div class="topbar-actions">
+            <div class="font-controls" role="group" aria-label="Text size">
+                <button type="button" id="fontDown" class="btn icon-btn" aria-label="Decrease text size" title="Smaller text">A−</button>
+                <button type="button" id="fontReset" class="btn icon-btn font-value" aria-label="Reset text size" title="Reset text size to 100%"><span id="fontValue">100%</span></button>
+                <button type="button" id="fontUp" class="btn icon-btn" aria-label="Increase text size" title="Larger text">A+</button>
+            </div>
+            <button type="button" id="installBtn" class="btn primary" hidden>Install app</button>
+        </div>
+    </header>
+
+    <div id="offlineBanner" class="offline-banner" hidden>You are offline. The app keeps working.</div>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" class="tab active" role="tab" id="tab-btn-study" aria-selected="true" aria-controls="tab-study" data-tab="study">Study</button>
+        <button type="button" class="tab" role="tab" id="tab-btn-practice" aria-selected="false" aria-controls="tab-practice" data-tab="practice">Practice</button>
+        <button type="button" class="tab" role="tab" id="tab-btn-progress" aria-selected="false" aria-controls="tab-progress" data-tab="progress">Progress</button>
+    </nav>
+
+    <main>
+        <section id="tab-study" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-study">
+            <div class="panel toolbar">
+                <div class="field">
+                    <label for="verbSelect">Verb</label>
+                    <select id="verbSelect"></select>
+                </div>
+                <div class="field">
+                    <label for="categoryFilter">Category</label>
+                    <select id="categoryFilter">
+                        <option value="all">All categories</option>
+                        <option value="regular">Regular</option>
+                        <option value="irregular">Irregular</option>
+                        <option value="phrasal">Phrasal</option>
+                    </select>
+                </div>
+                <button type="button" id="randomVerb" class="btn">Random verb</button>
+            </div>
+
+            <div id="verbMeta" class="meta"></div>
+
+            <div class="panel">
+                <h2>12 tenses of <span id="currentVerbName"></span></h2>
+                <div id="tenseTable" class="tense-grid"></div>
+            </div>
+
+            <div class="panel">
+                <div id="extraInfo"></div>
+            </div>
+        </section>
+
+        <section id="tab-practice" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-practice" hidden>
+            <div class="panel">
+                <h2>Practice</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="quizMode">Mode</label>
+                        <select id="quizMode">
+                            <option value="type">Type the answer</option>
+                            <option value="choice">Choose the answer</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="quizScope">Scope</label>
+                        <select id="quizScope">
+                            <option value="all">All verbs</option>
+                            <option value="current">Current verb</option>
+                            <option value="weak">Weakest verbs</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="quizTense">Tense</label>
+                        <select id="quizTense">
+                            <option value="all">All tenses</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="quizCount">Questions</label>
+                        <select id="quizCount">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                        </select>
+                    </div>
+                    <div class="field field-action">
+                        <button type="button" id="startQuiz" class="btn primary">Start session</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quizCard" class="panel quiz-card" hidden>
+                <div class="quiz-head">
+                    <span id="quizProgress" class="pill"></span>
+                    <span id="quizScore" class="pill"></span>
+                </div>
+                <div class="quiz-prompt">
+                    <p id="quizVerbLine" class="quiz-verb-line"></p>
+                    <p id="quizSubject" class="quiz-subject"></p>
+                    <p id="quizSentence" class="quiz-sentence"></p>
+                </div>
+                <div id="typeArea" class="type-area">
+                    <label for="answerInput" class="sr-only">Your answer</label>
+                    <input id="answerInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the verb form">
+                    <button type="button" id="checkBtn" class="btn primary">Check</button>
+                </div>
+                <div id="choiceArea" class="choice-area" hidden></div>
+                <div id="feedback" class="feedback" aria-live="polite" hidden></div>
+                <div class="quiz-actions">
+                    <button type="button" id="revealBtn" class="btn ghost">Show answer</button>
+                    <button type="button" id="nextBtn" class="btn primary" hidden>Next</button>
+                </div>
+            </div>
+
+            <div id="quizSummary" class="panel" hidden></div>
+        </section>
+
+        <section id="tab-progress" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-progress" hidden>
+            <div id="statsGrid" class="stats-grid"></div>
+            <div class="panel">
+                <h2>Needs review</h2>
+                <p class="muted" id="weakIntro">Answer questions in Practice to build your review list.</p>
+                <div id="weakList" class="weak-list"></div>
+                <div class="row">
+                    <button type="button" id="reviewWeak" class="btn primary">Review weak verbs</button>
+                    <button type="button" id="resetProgress" class="btn danger ghost">Reset progress</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span id="engineStatus">Blood WASM engine: loading…</span>
+        <span class="dot">·</span>
+        <span id="swStatus">Offline ready: no</span>
+    </footer>
+
+    <script src="verbs.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>

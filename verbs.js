@@ -1,11 +1,6 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const verbSelect = document.getElementById('verbSelect');
-    const randomVerbButton = document.getElementById('randomVerb');
-    const tenseTable = document.getElementById('tenseTable');
-    const extraInfo = document.getElementById('extraInfo');
-
-    // Assume verbs is your JSON data
-    const verbs = [
+// Verb data for Irregular Verbs Explorer.
+// Each entry: { topic, category, verb, answer[12], synonyms[], antonyms[], questions[] }.
+window.VERBS = [
 {
 "topic": "persuasive verbs",
 "category": "regular",
@@ -9973,81 +9968,3 @@ document.addEventListener('DOMContentLoaded', function() {
 ]
 },
 ];
-
-
-    verbs.sort((a, b) => a.verb.localeCompare(b.verb));
-
-    // Populate the dropdown with verbs
-    function populateDropdown() {
-        verbs.forEach(verb => {
-            let option = document.createElement('option');
-            option.value = verb.verb;
-            option.textContent = verb.verb;
-            verbSelect.appendChild(option);
-        });
-    }
-
-   // Display verb details
-function displayVerbDetails(verb) {
-    // Clear existing data
-    tenseTable.innerHTML = '';
-    extraInfo.innerHTML = '';
-
-    // Tenses and their labels
-    let tenses = [
-        "Present Simple", "Present Continuous", "Present Perfect", "Present Perfect Continuous",
-        "Simple Past", "Past Continuous", "Past Perfect", "Past Perfect Continuous",
-        "Simple Future", "Future Continuous", "Future Perfect", "Future Perfect Continuous"
-    ];
-
-    // Start table
-    let tableHtml = '';
-
-    // Add rows with verb forms
-    for (let row = 0; row < 3; row++) {
-        tableHtml += '<tr>';
-        for (let col = 0; col < 4; col++) {
-            let index = row * 4 + col;
-            tableHtml += `<td><strong>${tenses[index]}:</strong><br>${verb.answer[index]}</td>`;
-        }
-        tableHtml += '</tr>';
-    }
-
-    tenseTable.innerHTML = tableHtml;
-
-    // Display synonyms, antonyms, questions
-    extraInfo.innerHTML = `
-        <p>Synonyms: ${verb.synonyms.join(', ')}</p>
-        <p>Antonyms: ${verb.antonyms.join(', ')}</p>
-        <p>Questions: ${verb.questions.join('<br>')}</p>
-    `;
-
-    
-        tenseTable.innerHTML = tableHtml;
-    
-        // Display synonyms, antonyms, questions
-        extraInfo.innerHTML = `
-        <p>Synonyms: ${verb.synonyms.join(', ')}</p>
-        <p>Antonyms: ${verb.antonyms.join(', ')}</p>
-        <ul>
-            ${verb.questions.map(question => `<li>${question}</li>`).join('')}
-        </ul>
-    `;
-    }
-    
-
-    // Event listener for verb selection
-    verbSelect.addEventListener('change', function() {
-        let selectedVerb = verbs.find(verb => verb.verb === this.value);
-        displayVerbDetails(selectedVerb);
-    });
-
-    // Event listener for random verb button
-    randomVerbButton.addEventListener('click', function() {
-        let randomIndex = Math.floor(Math.random() * verbs.length);
-        verbSelect.value = verbs[randomIndex].verb;
-        displayVerbDetails(verbs[randomIndex]);
-    });
-
-    populateDropdown();
-});

@@ -1,0 +1,36 @@
+
+test "edit distance basics" {
+    assert trainer.edit_distance(b"", b"") == 0
+    assert trainer.edit_distance(b"kitten", b"") == 6
+    assert trainer.edit_distance(b"", b"sitting") == 7
+    assert trainer.edit_distance(b"kitten", b"sitting") == 3
+    assert trainer.edit_distance(b"bought", b"bought") == 0
+    assert trainer.edit_distance(b"bought", b"bouhgt") == 2
+    assert trainer.edit_distance(b"bought", b"boughts") == 1
+}
+
+test "similarity percent" {
+    assert trainer.similarity_percent(b"", b"") == 100
+    assert trainer.similarity_percent(b"bought", b"bought") == 100
+    assert trainer.similarity_percent(b"bought", b"boughts") == 85
+    assert trainer.similarity_percent(b"abc", b"xyz") == 0
+}
+
+test "leitner boxes" {
+    assert trainer.next_box(0, 1) == 1
+    assert trainer.next_box(6, 1) == 6
+    assert trainer.next_box(4, 0) == 0
+    assert trainer.review_interval(0) == 0
+    assert trainer.review_interval(1) == 1
+    assert trainer.review_interval(6) == 30
+    assert trainer.review_interval(99) == 30
+}
+
+test "random index stays in range" {
+    let s: u64 = 42
+    for i in 0..100 {
+        let v = trainer.random_index(s + i, 7)
+        assert v < 7
+    }
+    assert trainer.random_index(1, 0) == 0
+}
